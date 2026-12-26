@@ -1,0 +1,259 @@
+```html
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Options | SurveyHub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+        }
+
+        .header {
+            background: #087e9e;
+            color: white;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .btn-primary {
+            background: #087e9e;
+            border-color: #087e9e;
+        }
+
+        .btn-primary:hover {
+            background: #06657e;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="container">
+        <h2>Manage Question Options</h2>
+        <p class="mb-0">Add answer choices to your survey questions.</p>
+    </div>
+</div>
+
+<div class="container py-4">
+
+    <div class="mb-3">
+        <a href="/dashboard" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+        <a href="/manage-questions"
+           class="btn btn-outline-primary">
+            Manage Questions
+        </a>
+    </div>
+
+    <!-- Select Question -->
+    <div class="main-card mb-4">
+
+        <h4 class="mb-3">Select a Question</h4>
+
+        <form action="/manage-options" method="get">
+
+            <div class="row">
+                <div class="col-md-8">
+
+                    <select name="questionId"
+                            class="form-select"
+                            required>
+
+                        <option value="">Choose a question</option>
+
+                        <option th:each="question : ${questions}"
+                                th:value="${question.id}"
+                                th:text="${question.questionText}"
+                                th:selected="${selectedQuestion != null and selectedQuestion.id == question.id}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">
+                        Select Question
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Add New Option -->
+    <div class="main-card mb-4"
+         th:if="${selectedQuestion != null}">
+
+        <h4>Add New Option</h4>
+
+        <p>
+            Question:
+            <strong th:text="${selectedQuestion.questionText}"></strong>
+        </p>
+
+        <p>
+            Question Type:
+            <span class="badge bg-info"
+                  th:text="${selectedQuestion.questionType}"></span>
+        </p>
+
+        <div th:if="${selectedQuestion.questionType == 'TEXT'
+                     or selectedQuestion.questionType == 'RATING'}"
+             class="alert alert-warning">
+
+            Options cannot be added to Text or Rating questions.
+            Select a Single Choice or Multiple Choice question.
+
+        </div>
+
+        <form action="/manage-options"
+              method="post"
+              th:if="${selectedQuestion.questionType == 'SINGLE_CHOICE'
+                      or selectedQuestion.questionType == 'MULTIPLE_CHOICE'}">
+
+            <input type="hidden"
+                   name="questionId"
+                   th:value="${selectedQuestion.id}">
+
+            <div class="mb-3">
+                <label class="form-label">Option Text</label>
+
+                <input type="text"
+                       name="optionText"
+                       class="form-control"
+                       placeholder="Enter an answer option"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Display Order</label>
+
+                <input type="number"
+                       name="displayOrder"
+                       class="form-control"
+                       min="1"
+                       value="1"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Add Option
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Existing Options -->
+    <div class="main-card"
+         th:if="${selectedQuestion != null}">
+
+        <h4 class="mb-3">Existing Options</h4>
+
+        <!-- Deletion Warning -->
+        <div th:if="${param.error != null and param.error[0] == 'option-used'}"
+             class="alert alert-warning alert-dismissible fade show"
+             role="alert">
+
+            <strong>Warning!</strong>
+            This option has already been used in submitted responses.
+            It cannot be deleted because deleting it may affect existing survey results.
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+
+        <div th:if="${#lists.isEmpty(options)}"
+             class="alert alert-info">
+
+            No options added to this question yet.
+
+        </div>
+
+        <div class="table-responsive"
+             th:if="${!#lists.isEmpty(options)}">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-light">
+                <tr>
+                    <th>Option ID</th>
+                    <th>Option Text</th>
+                    <th>Display Order</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="option : ${options}">
+
+                    <td th:text="${option.id}"></td>
+
+                    <td th:text="${option.optionText}"></td>
+
+                    <td th:text="${option.displayOrder}"></td>
+
+                    <td>
+                        <div class="d-flex gap-2">
+
+                            <!-- Edit Option -->
+                            <a th:href="@{/edit-option/{id}(id=${option.id})}"
+                               class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+
+                            <!-- Delete Option -->
+                            <form th:action="@{/delete-option/{id}(id=${option.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this option?')">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+```

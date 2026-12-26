@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - SurveyHub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7ff;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #202b55;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .dashboard-container {
+            margin-top: 45px;
+        }
+
+        .admin-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .admin-title {
+            color: #202b55;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg p-3">
+    <div class="container">
+        <a href="/" class="navbar-brand fw-bold">SurveyHub Admin</a>
+
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="btn btn-danger">
+                Logout
+            </button>
+        </form>
+    </div>
+</nav>
+
+<div class="container dashboard-container">
+
+    <h2 class="admin-title mb-2">Administrator Dashboard</h2>
+
+    <p class="text-muted">
+        Welcome to the SurveyHub administration panel.
+    </p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4">
+            <div class="admin-card">
+                <h5>Total Users</h5>
+                <h2 th:text="${totalUsers}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="admin-card">
+                <h5>Total Surveys</h5>
+                <h2 th:text="${totalSurveys}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="admin-card">
+                <h5>Total Responses</h5>
+                <h2 th:text="${totalResponses}">0</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="admin-card mt-3">
+        <h4 class="mb-3">Administration</h4>
+
+        <p>
+            Manage and monitor users, surveys and responses
+            across the SurveyHub platform.
+        </p>
+
+        <a href="/admin/users" class="btn btn-primary">
+            Manage Users
+        </a>
+        
+
+        <a href="/dashboard" class="btn btn-outline-secondary ms-2">
+            User Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,641 @@
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - SurveyHub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7ff;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #202b55;
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dce2ff;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #536dfe;
+            color: white;
+        }
+
+        .main-content {
+            padding: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            height: 100%;
+        }
+
+        .stat-card h2 {
+            color: #536dfe;
+            font-weight: bold;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .badge-active {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .badge-draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .search-controls {
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+
+            <h3>SurveyHub</h3>
+
+            <a href="/">Home</a>
+
+            <a href="/dashboard" class="active">Dashboard</a>
+
+            <a href="/create-survey">Create Survey</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+    <button type="submit" class="btn btn-danger">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+</form>
+
+        </div>
+
+
+        <!-- Main Content -->
+        <div class="col-md-10 main-content">
+
+            <!-- Dashboard Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h2 class="fw-bold">Dashboard</h2>
+
+                    <p class="text-muted">
+                        Welcome to your survey management dashboard.
+                    </p>
+
+                </div>
+
+                <a href="/create-survey" class="btn btn-primary">
+                    + Create Survey
+                </a>
+
+            </div>
+
+
+            <!-- Statistics -->
+            <div class="row g-4">
+
+                <div class="col-md-3">
+                    <div class="stat-card">
+
+                        <p class="text-muted">Total Surveys</p>
+
+                        <h2 th:text="${totalSurveys}">0</h2>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="stat-card">
+
+                        <p class="text-muted">Active Surveys</p>
+
+                        <h2 th:text="${activeSurveys}">0</h2>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="stat-card">
+
+                        <p class="text-muted">Total Responses</p>
+
+                        <h2 th:text="${totalResponses}">0</h2>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3">
+                    <div class="stat-card">
+
+                        <p class="text-muted">Draft Surveys</p>
+
+                        <h2 th:text="${draftSurveys}">0</h2>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Recent Surveys -->
+            <div class="table-container">
+
+                <h4 class="fw-bold mb-4">Recent Surveys</h4>
+
+
+                <!-- Search, Filter and Sort -->
+                <div class="row g-3 search-controls">
+
+                    <!-- Search -->
+                    <div class="col-md-4">
+
+                        <input type="text"
+                               id="surveySearch"
+                               class="form-control"
+                               placeholder="Search surveys by title or ID...">
+
+                    </div>
+
+
+                    <!-- Status Filter -->
+                    <div class="col-md-4">
+
+                        <select id="statusFilter" class="form-select">
+
+                            <option value="ALL">All Surveys</option>
+
+                            <option value="ACTIVE">Active</option>
+
+                            <option value="DRAFT">Draft</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Sorting -->
+                    <div class="col-md-4">
+
+                        <select id="sortFilter" class="form-select">
+
+                            <option value="newest">Newest First</option>
+
+                            <option value="oldest">Oldest First</option>
+
+                            <option value="title-asc">Title (A-Z)</option>
+
+                            <option value="title-desc">Title (Z-A)</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Surveys Table -->
+                <div class="table-responsive">
+
+                    <table class="table table-hover" id="surveyTable">
+
+                        <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Survey Title</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+
+                        </thead>
+
+
+                        <tbody id="surveyTableBody">
+
+
+                        <!-- Survey Rows -->
+                        <tr th:each="survey : ${surveys}"
+                            class="survey-row"
+                            th:attr="data-title=${survey.title},
+                                     data-status=${survey.status},
+                                     data-created=${survey.createdAt},
+                                     data-id=${survey.id}">
+
+                            <td th:text="${survey.id}"></td>
+
+
+                            <td th:text="${survey.title}"></td>
+
+
+                            <!-- Status -->
+                            <td>
+
+                                <span th:if="${survey.status == 'ACTIVE'}"
+                                      class="badge badge-active"
+                                      th:text="${survey.status}">
+                                </span>
+
+
+                                <span th:if="${survey.status == 'DRAFT'}"
+                                      class="badge badge-draft"
+                                      th:text="${survey.status}">
+                                </span>
+
+
+                                <span th:if="${survey.status != 'ACTIVE' and survey.status != 'DRAFT'}"
+                                      class="badge bg-secondary"
+                                      th:text="${survey.status}">
+                                </span>
+
+                            </td>
+
+
+                            <td th:text="${survey.createdAt}"></td>
+
+
+                            <!-- Actions -->
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+
+                                    <!-- View Results -->
+                                    <a th:href="@{/survey-results/{id}(id=${survey.id})}"
+                                       class="btn btn-sm btn-primary">
+
+                                        View Results
+
+                                    </a>
+
+
+                                    <!-- Copy Link -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-success"
+                                            th:attr="data-link=@{/take-survey/{token}(token=${survey.shareToken})}"
+                                            onclick="copySurveyLink(this)">
+
+                                        Copy Link
+
+                                    </button>
+
+
+                                    <!-- Edit -->
+                                    <a th:href="@{/edit-survey/{id}(id=${survey.id})}"
+                                       class="btn btn-sm btn-warning">
+
+                                        Edit
+
+                                    </a>
+
+
+                                    <!-- Delete -->
+                                    <form th:action="@{/delete-survey/{id}(id=${survey.id})}"
+                                          method="post"
+                                          onsubmit="return confirm('Are you sure you want to delete this survey?')">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger">
+
+                                            Delete
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- No Surveys in Database -->
+                        <tr th:if="${#lists.isEmpty(surveys)}"
+                            id="emptySurveyRow">
+
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+
+                                No surveys created yet.
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- No Matching Search Results -->
+                        <tr id="noMatchRow" style="display: none;">
+
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+
+                                No matching surveys found.
+
+                            </td>
+
+                        </tr>
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JavaScript -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+
+    // =====================================
+    // COPY SURVEY LINK
+    // =====================================
+
+    window.copySurveyLink = function(button) {
+
+        const relativeLink = button.getAttribute("data-link");
+
+        const fullLink = window.location.origin + relativeLink;
+
+        navigator.clipboard.writeText(fullLink)
+
+            .then(function () {
+
+                alert("Survey link copied successfully!");
+
+            })
+
+            .catch(function () {
+
+                alert("Unable to copy link. Please copy it manually: " + fullLink);
+
+            });
+
+    };
+
+
+    // =====================================
+    // GET HTML ELEMENTS
+    // =====================================
+
+    const searchInput = document.getElementById("surveySearch");
+
+    const statusFilter = document.getElementById("statusFilter");
+
+    const sortFilter = document.getElementById("sortFilter");
+
+    const tableBody = document.getElementById("surveyTableBody");
+
+    const noMatchRow = document.getElementById("noMatchRow");
+
+
+    if (!searchInput || !statusFilter || !sortFilter ||
+        !tableBody || !noMatchRow) {
+
+        console.error("Dashboard search elements not found.");
+
+        return;
+
+    }
+
+
+    // =====================================
+    // SEARCH, FILTER AND SORT
+    // =====================================
+
+    function filterAndSortSurveys() {
+
+        const searchText = searchInput.value.trim().toLowerCase();
+
+        const selectedStatus = statusFilter.value.toUpperCase();
+
+        const selectedSort = sortFilter.value;
+
+
+        const rows = Array.from(
+
+            tableBody.querySelectorAll(".survey-row")
+
+        );
+
+
+        let visibleRows = [];
+
+
+        // SEARCH AND FILTER
+        rows.forEach(function(row) {
+
+            const title = (row.dataset.title || "").toLowerCase();
+
+            const status = (row.dataset.status || "").toUpperCase();
+
+            const id = (row.dataset.id || "").toLowerCase();
+
+
+            const matchesSearch =
+
+                title.includes(searchText) ||
+
+                id.includes(searchText);
+
+
+            const matchesStatus =
+
+                selectedStatus === "ALL" ||
+
+                status === selectedStatus;
+
+
+            if (matchesSearch && matchesStatus) {
+
+                row.style.display = "";
+
+                visibleRows.push(row);
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+
+        // SORTING
+        visibleRows.sort(function(a, b) {
+
+            const titleA = (a.dataset.title || "").toLowerCase();
+
+            const titleB = (b.dataset.title || "").toLowerCase();
+
+
+            const dateA = Date.parse(a.dataset.created) || 0;
+
+            const dateB = Date.parse(b.dataset.created) || 0;
+
+
+            const idA = Number(a.dataset.id);
+
+            const idB = Number(b.dataset.id);
+
+
+            switch(selectedSort) {
+
+                case "newest":
+
+                    return dateB - dateA;
+
+
+                case "oldest":
+
+                    return dateA - dateB;
+
+
+                case "title-asc":
+
+                    return titleA.localeCompare(titleB);
+
+
+                case "title-desc":
+
+                    return titleB.localeCompare(titleA);
+
+
+                default:
+
+                    return idB - idA;
+
+            }
+
+        });
+
+
+        // REARRANGE TABLE ROWS
+        visibleRows.forEach(function(row) {
+
+            tableBody.appendChild(row);
+
+        });
+
+
+        // NO RESULTS MESSAGE
+        noMatchRow.style.display =
+
+            rows.length > 0 && visibleRows.length === 0
+
+                ? ""
+
+                : "none";
+
+    }
+
+
+    // =====================================
+    // EVENT LISTENERS
+    // =====================================
+
+    searchInput.addEventListener(
+
+        "input",
+
+        filterAndSortSurveys
+
+    );
+
+
+    statusFilter.addEventListener(
+
+        "change",
+
+        filterAndSortSurveys
+
+    );
+
+
+    sortFilter.addEventListener(
+
+        "change",
+
+        filterAndSortSurveys
+
+    );
+
+
+    // INITIAL DISPLAY
+    filterAndSortSurveys();
+
+
+});
+
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+```
